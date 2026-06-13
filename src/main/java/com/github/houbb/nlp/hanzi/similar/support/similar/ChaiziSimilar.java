@@ -4,6 +4,8 @@ import com.github.houbb.heaven.util.util.ArrayPrimitiveUtil;
 import com.github.houbb.nlp.hanzi.similar.api.IHanziSimilar;
 import com.github.houbb.nlp.hanzi.similar.api.IHanziSimilarContext;
 import com.github.houbb.nlp.hanzi.similar.util.ChaiziHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Map;
@@ -29,6 +31,8 @@ import java.util.Map;
  * @since 1.0.0
  */
 public class ChaiziSimilar implements IHanziSimilar {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ChaiziSimilar.class);
 
     @Override
     public double similar(IHanziSimilarContext similarContext, String hanziOne, String hanziTwo) {
@@ -67,7 +71,11 @@ public class ChaiziSimilar implements IHanziSimilar {
     private char[] getSplitChars(String charWord) {
         List<String> stringList = ChaiziHelper.chai(charWord.charAt(0));
 
-        // 这里应该选择哪一个是有讲究的。此处为了简单，默认选择第一个。
+        if (stringList == null || stringList.isEmpty()) {
+            LOG.warn("ChaiziHelper.chai() returned empty result for char: {}", charWord.charAt(0));
+            return new char[0];
+        }
+
         String string = stringList.get(0);
 
         return string.toCharArray();
